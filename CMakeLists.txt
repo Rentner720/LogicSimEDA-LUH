@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5.0)
-project(asciimap VERSION 0.1.0)
+project(eda-lab VERSION 0.1.0)
 
 # Compiler settings
 set(CMAKE_CXX_STANDARD 20)
