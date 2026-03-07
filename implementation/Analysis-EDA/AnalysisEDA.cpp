@@ -25,7 +25,6 @@ int unsignedToInt(const unsigned long int unsignedInt) {
 
 
 Logic simulateAND(const Element& ele, int32_t currentTimeStep, const std::vector<std::vector<Logic>>& inputData, std::vector<std::vector<Logic>>& elementValues) {
-    // std::cout << "Simulating AND gate: " << ele.getName() << std::endl;
     // Get the input values
     Logic in0 = Logic::logicX;
     Logic in1 = Logic::logicX;
@@ -34,10 +33,10 @@ Logic simulateAND(const Element& ele, int32_t currentTimeStep, const std::vector
     // std::cout << "Input net 1 ID: " << inNets[1]->getId() << ", substr(1, 1): " << inNets[1]->getName().substr(1, 1) << std::endl;
     if(inNets[0]->getName().substr(1, 1) == "0") {
         // if(currentTimeStep >= unsignedToInt(inputData.size())) {
-        //     std::cerr << "Current time step " << currentTimeStep << " is out of bounds for input data size " << inputData.size() << std::endl;
-        //     return Logic::logicX;
-        // } else if(inNets[0]->getName().back() - '1' >= inputData[currentTimeStep].size()) {
-        //     std::cerr << "Input net ID " << inNets[0]->getName().back() - '1' << ", " << inNets[0]->getName() << " is out of bounds for input data size " << inputData[currentTimeStep].size() << std::endl;
+        //         std::cerr << "Current time step " << currentTimeStep << " is out of bounds for input data size " << inputData.size() << std::endl;
+        //         return Logic::logicX;
+        //     } else if(inNets[0]->getName().back() - '1' >= inputData[currentTimeStep].size()) {
+        //             std::cerr << "Input net ID " << inNets[0]->getName().back() - '1' << ", " << inNets[0]->getName() << " is out of bounds for input data size " << inputData[currentTimeStep].size() << std::endl;
         //     return Logic::logicX;
         // }
         in0 = inputData[currentTimeStep][inNets[0]->getName().back() - '1'];
@@ -46,17 +45,17 @@ Logic simulateAND(const Element& ele, int32_t currentTimeStep, const std::vector
         //     std::cerr << "Input net 0 does not have an inElement" << std::endl;
         //     return Logic::logicX;
         // } else if(currentTimeStep >= unsignedToInt(elementValues[inNets[0]->getInElement()->getId()].size())) {
-        //     std::cerr << "Current time step " << currentTimeStep << " is out of bounds for element values size " << elementValues[inNets[0]->getInElement()->getId()].size() << std::endl;
-        //     return Logic::logicX;
-        // } else if(inNets[0]->getInElement()->getId() >= elementValues.size()) {
-        //     std::cerr << "Input net 0 inElement ID " << inNets[0]->getInElement()->getId() << " is out of bounds for element values size " << elementValues.size() << std::endl;
+        //         std::cerr << "Current time step " << currentTimeStep << " is out of bounds for element values size " << elementValues[inNets[0]->getInElement()->getId()].size() << std::endl;
+        //         return Logic::logicX;
+        //     } else if(inNets[0]->getInElement()->getId() >= elementValues.size()) {
+        //             std::cerr << "Input net 0 inElement ID " << inNets[0]->getInElement()->getId() << " is out of bounds for element values size " << elementValues.size() << std::endl;
         //     return Logic::logicX;
         // }
         in0 = elementValues[inNets[0]->getInElement()->getId()][currentTimeStep];
     }
     if(inNets[1]->getName().substr(1, 1) == "0") {
         // if(currentTimeStep >= unsignedToInt(inputData.size())) {
-        //     std::cerr << "Current time step " << currentTimeStep << " is out of bounds for input data size " << inputData.size() << std::endl;
+        //         std::cerr << "Current time step " << currentTimeStep << " is out of bounds for input data size " << inputData.size() << std::endl;
         //     return Logic::logicX;
         // } else if(inNets[1]->getName().back() - '1' >= inputData[currentTimeStep].size()) {
         //     std::cerr << "Input net ID " << inNets[1]->getName().back() - '1' << ", " << inNets[1]->getName() << " is out of bounds for input data size " << inputData[currentTimeStep].size() << std::endl;
@@ -65,25 +64,26 @@ Logic simulateAND(const Element& ele, int32_t currentTimeStep, const std::vector
         in1 = inputData[currentTimeStep][inNets[1]->getName().back() - '1'];
     } else {
         // if(inNets[1]->getInElement() == nullptr) {
-        //     std::cerr << "Input net 1 does not have an inElement" << std::endl;
-        //     return Logic::logicX;
-        // } else if(currentTimeStep >= unsignedToInt(elementValues[inNets[1]->getInElement()->getId()].size())) {
-        //     std::cerr << "Current time step " << currentTimeStep << " is out of bounds for element values size " << elementValues[inNets[1]->getInElement()->getId()].size() << std::endl;
-        //     return Logic::logicX;
+        //         std::cerr << "Input net 1 does not have an inElement" << std::endl;
+        //         return Logic::logicX;
+        //     } else if(currentTimeStep >= unsignedToInt(elementValues[inNets[1]->getInElement()->getId()].size())) {
+        //             std::cerr << "Current time step " << currentTimeStep << " is out of bounds for element values size " << elementValues[inNets[1]->getInElement()->getId()].size() << std::endl;
+        //             return Logic::logicX;
         // } else if(inNets[1]->getInElement()->getId() >= elementValues.size()) {
         //     std::cerr << "Input net 1 inElement ID " << inNets[1]->getInElement()->getId() << " is out of bounds for element values size " << elementValues.size() << std::endl;
         //     return Logic::logicX;
         // }
         in1 = elementValues[inNets[1]->getInElement()->getId()][currentTimeStep];
     }
-
+    
+    // std::cout << "Simulating AND gate: " << ele.getName() << ", in0=" << in0 << ", in1=" << in1 << std::endl;
     // Simulate the gate
-    if (in0 == Logic::logic1 && in1 == Logic::logic1) return Logic::logic1;
-    else return Logic::logic0;
+    if (in0 == Logic::logic0 || in1 == Logic::logic0) return Logic::logic0;
+    else if(in0 == Logic::logic1 && in1 == Logic::logic1) return Logic::logic1;
+    else return Logic::logicX;
 }
 
 Logic simulateOR(const Element& ele, int32_t currentTimeStep, const std::vector<std::vector<Logic>>& inputData, std::vector<std::vector<Logic>>& elementValues) {
-    // std::cout << "Simulating OR gate: " << ele.getName() << std::endl;
     // Get the input values
     Logic in0 = Logic::logicX;
     Logic in1 = Logic::logicX;
@@ -98,14 +98,15 @@ Logic simulateOR(const Element& ele, int32_t currentTimeStep, const std::vector<
     } else {
         in1 = elementValues[inNets[1]->getInElement()->getId()][currentTimeStep];
     }
-
+    
+    // std::cout << "Simulating OR gate: " << ele.getName() << ", in0=" << in0 << ", in1=" << in1 << std::endl;
     // Simulate the gate
     if (in0 == Logic::logic1 || in1 == Logic::logic1) return Logic::logic1;
+    else if(in0 == Logic::logicX || in1 == Logic::logicX) return Logic::logicX;
     else return Logic::logic0;
 }
 
 Logic simulateNOT(const Element& ele, int32_t currentTimeStep, const std::vector<std::vector<Logic>>& inputData, std::vector<std::vector<Logic>>& elementValues) {
-    // std::cout << "Simulating NOT gate: " << ele.getName() << std::endl;
     // Get the input value
     Logic in0 = Logic::logicX;
     const auto& inNets = ele.getInNets();
@@ -114,6 +115,8 @@ Logic simulateNOT(const Element& ele, int32_t currentTimeStep, const std::vector
     } else {
         in0 = elementValues[inNets[0]->getInElement()->getId()][currentTimeStep];
     }
+    
+    // std::cout << "Simulating NOT gate: " << ele.getName() << ", in0=" << in0 << std::endl;
 
     // Simulate the gate
     if(in0 == Logic::logic1) return Logic::logic0;
@@ -121,29 +124,46 @@ Logic simulateNOT(const Element& ele, int32_t currentTimeStep, const std::vector
     else return Logic::logicX;
 }
 
+Logic simulateDFF(const Element& ele, int32_t currentTimeStep, const std::vector<std::vector<Logic>>& inputData, std::vector<std::vector<Logic>>& elementValues) {
+    // Get the input value
+    Logic in0 = Logic::logicX;
+    const auto& inNets = ele.getInNets();
+    if(inNets[1]->getName().substr(1, 1) == "0") {
+        in0 = inputData[currentTimeStep][inNets[1]->getName().back() - '1'];
+    } else {
+        in0 = elementValues[inNets[1]->getInElement()->getId()][currentTimeStep];
+    }
+    
+    // std::cout << "Simulating DFF: " << ele.getName() << ", in0=" << in0 << std::endl;
+    return in0;
+}
 
-Logic simulateElement(const Element& ele, int32_t currentTimeStep, const std::vector<std::vector<Logic>>& inputData, std::vector<std::vector<Logic>>& elementValues) {
+
+void simulateElement(const Element& ele, int32_t currentTimeStep, const std::vector<std::vector<Logic>>& inputData, std::vector<std::vector<Logic>>& elementValues) {
     ElementType type = ele.getElementInfo()->getType();
     switch (type) {
-    case ElementType::And:
-        return simulateAND(ele, currentTimeStep, inputData, elementValues);
+        case ElementType::And:
+            elementValues[ele.getId()][currentTimeStep] = simulateAND(ele, currentTimeStep, inputData, elementValues);
+            break;
+
         case ElementType::Or:
-        return simulateOR(ele, currentTimeStep, inputData, elementValues);
-        break;
-    case ElementType::Not:
-        return simulateNOT(ele, currentTimeStep, inputData, elementValues);
-        break;
-    case ElementType::Dff:
-        //
-        break;
-    case ElementType::TopLevelCell:
-        //
-        break;
-    default:
-        std::cerr << "Unknown element type: " << type << std::endl;
-        break;
+            elementValues[ele.getId()][currentTimeStep] = simulateOR(ele, currentTimeStep, inputData, elementValues);
+            break;
+        
+        case ElementType::Not:
+            elementValues[ele.getId()][currentTimeStep] = simulateNOT(ele, currentTimeStep, inputData, elementValues);
+            break;
+        
+        case ElementType::Dff:
+            if(currentTimeStep < unsignedToInt(inputData.size()) - 1) {
+                elementValues[ele.getId()][currentTimeStep + 1] =   simulateDFF(ele, currentTimeStep, inputData, elementValues);
+            }
+            break;
+
+        default:
+            std::cerr << "Unknown element type: " << type << std::endl;
+            break;
     }
-    return Logic::logicX;
 }
 
 void AnalysisEDA::run() {
@@ -155,12 +175,15 @@ void AnalysisEDA::run() {
     std::vector<std::vector<Logic>> elementValues(unsignedToInt(circuit->getAllElements().back()->getId()) + 1, std::vector<Logic>(unsignedToInt(inputData.size()), Logic::logicX));
 
 
-
+    // std::cout << "Starting simu/lation with " << circuit->getAllElements().size() << " elements and " << inputData.size() << " time steps." << std::endl;
 
     for(int currentTimeStep = 0; currentTimeStep < unsignedToInt(inputData.size()); currentTimeStep++) {
-        //printValueArray(elementValues);
+        // printValueArray(elementValues);
+        int i = 0;
         for (const Element* element : circuit->getAllElements()) {
-            elementValues[element->getId()][currentTimeStep] = simulateElement(*element, currentTimeStep, inputData, elementValues);
+            // std::cout << "Simulating element " << i << ": " << element->getName() << " at time step " << currentTimeStep << std::endl;
+            simulateElement(*element, currentTimeStep, inputData, elementValues);
+            i++;
         }
         std::cout << currentTimeStep << ": " << circuit->getAllNets().back()->getName()  << ": " << elementValues[circuit->getAllNets().back()->getInElement()->getId()][currentTimeStep] << std::endl;
     }
