@@ -8,6 +8,7 @@
 #include "Circuit/Circuit.h"
 #include <iostream>
 #include <unordered_map>
+#include <queue>
 
 void printValueArray(const std::vector<std::vector<Logic>>& elementValues) {
     for (size_t i = 0; i < elementValues.size(); i++) {
@@ -166,6 +167,78 @@ void simulateElement(const Element& ele, int32_t currentTimeStep, const std::vec
     }
 }
 
+std::queue<const Element*> getPreviousElements(const Element* element, std::queue<const Element*> currentQueue, std::vector<const Element*> *elementList) {
+    std::queue<const Element*> previousElements;
+    std::queue<const Element*> tempQueue = currentQueue;
+    for (const Net* inNet : element->getInNets()) {
+        bool found = false;
+        if (inNet->getInElement() != nullptr) {
+            while(!tempQueue.empty()) {
+                if(inNet->getInElement() == tempQueue.front()) {
+                    found = true;
+                    // break;
+                }
+                tempQueue.pop();
+            }
+            tempQueue = currentQueue;
+
+            for (int i = 0; i < unsignedToInt(elementList->size()); i++) {
+                if (elementList->at(i) != nullptr && inNet->getInElement() == elementList->at(i)) {
+                    found = true;
+                    // break;
+                }
+            }
+
+            if (!found) {
+                if (inNet->getInElement() != nullptr) {
+                    previousElements.push(inNet->getInElement());
+                    // std::cout << "pushed " << previousElements.back()->getName() << std::endl;
+                }
+            }
+        }
+    }
+    return previousElements;
+}
+
+void reIndexElements(const Circuit* circuit, std::vector<const Element*> *elementList, std::vector<const Net*> *outNetList) {
+    // std::vector<const Net*> outputNets = std::vector<const Net*>(5, nullptr);
+    const Net* outputNet = nullptr;
+
+    // int i = 0;
+    // std::cout << "Reindexing elements..." << std::endl;
+    for (auto riter = circuit->getAllNets().rbegin(); riter != circuit->getAllNets().rend(); ++riter) { 
+        // std::cout << "Checking net " << (*riter)->getName() << " with ID " << (*riter)->getId() << std::endl;
+        if(riter[0]->getOutElements()[0] == nullptr) {
+            // std::cout << "Found output net: " << riter[0]->getName() << std::endl;
+            outputNet = &(*riter[0]);
+            outNetList->at(0) = &(*riter[0]);
+            break;
+        }
+        // std::cout << "done" << std::endl;
+    }
+    // std::cout << "Output net found: " << std::endl;
+    // std::cout << outputNet << std::endl;
+
+    std::queue<const Element*> elementQueue;
+    if (outputNet->getInElement() != nullptr) {
+        elementQueue.push(outputNet->getInElement());
+    }
+
+    for (int j = 0; j < unsignedToInt(circuit->getAllElements().size()); j++) {
+        if (elementQueue.empty()) break; // Prevent crash if queue becomes empty
+        // std::cout << "Processing element with ID " << elementQueue.front()->getId() << " and name " << elementQueue.front()->getName() << std::endl;
+        std::queue<const Element*> tempElementQueue;
+        tempElementQueue = getPreviousElements(elementQueue.front(), elementQueue, elementList);
+        elementList->at(unsignedToInt(circuit->getAllElements().size()) - 1 - j) = elementQueue.front();
+        elementQueue.pop();
+        while (!tempElementQueue.empty()) {
+            elementQueue.push(tempElementQueue.front());
+            tempElementQueue.pop();
+        }
+    }
+}
+
+
 void AnalysisEDA::run() {
     //std::cout << __PRETTY_FUNCTION__ << " is not implemented!" << std::endl;
 
@@ -174,18 +247,28 @@ void AnalysisEDA::run() {
     
     std::vector<std::vector<Logic>> elementValues(unsignedToInt(circuit->getAllElements().back()->getId()) + 1, std::vector<Logic>(unsignedToInt(inputData.size()), Logic::logicX));
 
+    std::vector<const Element*> elementList = circuit->getAllElements();
+    // std::vector<std::vector<const Element*>> elementList(unsignedToInt(circuit->getAllElements().size()));
+    
+    std::vector<const Net*> outNetList = circuit->getAllNets();
 
-    // std::cout << "Starting simu/lation with " << circuit->getAllElements().size() << " elements and " << inputData.size() << " time steps." << std::endl;
+    reIndexElements(circuit, &elementList, &outNetList);
+
+    // for (const Element* element : elementList) {
+    //     std::cout << "Element ID: " << element->getId() << ", name: " << element->getName() << std::endl;
+    // }
+
+
 
     for(int currentTimeStep = 0; currentTimeStep < unsignedToInt(inputData.size()); currentTimeStep++) {
         // printValueArray(elementValues);
         int i = 0;
-        for (const Element* element : circuit->getAllElements()) {
+        for (const Element* element : elementList) {
             // std::cout << "Simulating element " << i << ": " << element->getName() << " at time step " << currentTimeStep << std::endl;
             simulateElement(*element, currentTimeStep, inputData, elementValues);
             i++;
         }
-        std::cout << currentTimeStep << ": " << circuit->getAllNets().back()->getName()  << ": " << elementValues[circuit->getAllNets().back()->getInElement()->getId()][currentTimeStep] << std::endl;
+        std::cout << currentTimeStep << ": " << circuit->getAllNets().back()->getName() << ", " << elementValues[elementList.back()->getId()][currentTimeStep] << std::endl;
     }
     //printValueArray(elementValues);
 
@@ -196,7 +279,7 @@ void AnalysisEDA::run() {
             */
 
         // Iterate all elements:
-        for (const Element* element : circuit->getAllElements()) {
+        for (const Element* element : elementList) {
             std::cout << element->getName() << std::endl;
         }
 
