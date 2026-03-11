@@ -290,31 +290,34 @@ void AnalysisEDA::run() {
         int i = 0;
         std::queue<const Element*> elementQueue;
         std::vector<bool> elementSimulated(elementList.size(), false);
-        for (const Element* element : elementList) {
 
-            elementQueue.push(element);
-
-            // std::cout << "Simulating element " << i << ": " << element->getName() << " at time step " << currentTimeStep << std::endl;
-            if (checkInputs(elementValues, element, currentTimeStep)) {
-                simulateElement(*element, currentTimeStep, inputData, elementValues);
-                elementSimulated[unsignedToInt(element->getId())] = true;
+        for (int j = 0; j < 5; j++) {
+            for (const Element* element : elementList) {
+                elementQueue.push(element);
+                // std::cout << "Simulating element " << i << ": " << element->getName() << " at time step " << currentTimeStep << std::endl;
+                if (checkInputs(elementValues, element, currentTimeStep)) {
+                    simulateElement(*element, currentTimeStep, inputData, elementValues);
+                    elementSimulated[unsignedToInt(element->getId())] = true;
+                } else {
+                    // std::cout << "Skipped element " << element->getName() << " at time step " << currentTimeStep << std::endl;
+                }
+                i++;
             }
-            i++;
         }
         for (const Element* element : elementList) {
-            if (!elementSimulated[unsignedToInt(element->getId())]) {
-                simulateElement(*element, currentTimeStep, inputData, elementValues);
-            }
+            simulateElement(*element, currentTimeStep, inputData, elementValues);
+            elementSimulated[unsignedToInt(element->getId())] = true; 
         }
         for (const Net* outNet : outNetList) {
             // std::cout << "Output net " << outNet->getName() << std::endl;
             if (outNet != nullptr) {
                 // std::cout << "Output net " << outNet << " at time step " << currentTimeStep << ": ";
-                std::cout << outNet->getName() << ", " << elementValues[outNet->getInElement()->getId()][currentTimeStep] << "; ";
+                std::cout << /*outNet->getName() << ", " <<*/ elementValues[outNet->getInElement()->getId()][currentTimeStep] << ";";
             }
         }
         std::cout << std::endl;
     }
+    std::cout << std::endl << std::endl;
     // printValueArray(elementValues);
 
 }
