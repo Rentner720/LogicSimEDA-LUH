@@ -11,6 +11,7 @@
 #include <queue>
 
 void printValueArray(const std::vector<std::vector<Logic>>& elementValues) {
+    // This function is primarily for debugging, printing the all values of the elements at each time step to the console
     for (size_t i = 0; i < elementValues.size(); i++) {
         for (size_t j = 0; j < elementValues[i].size(); j++) {
             if (j == 0) {
@@ -23,6 +24,7 @@ void printValueArray(const std::vector<std::vector<Logic>>& elementValues) {
 }
 
 int unsignedToInt(const unsigned long int unsignedInt) {
+    // Helper function to convert unsigned long int to int
     const int Int = static_cast<int>(unsignedInt);
     return Int;
 }
@@ -33,54 +35,18 @@ Logic simulateAND(const Element& ele, int32_t currentTimeStep, const std::vector
     Logic in0 = Logic::logicX;
     Logic in1 = Logic::logicX;
     const auto& inNets = ele.getInNets();
-    // std::cout << "Input net 0 ID: " << inNets[0]->getId() << ", substr(1, 1): " << inNets[0]->getName().substr(1, 1) << std::endl;
-    // std::cout << "Input net 1 ID: " << inNets[1]->getId() << ", substr(1, 1): " << inNets[1]->getName().substr(1, 1) << std::endl;
     if(inNets[0]->getName().substr(1, 1) == "0") {
-        // if(currentTimeStep >= unsignedToInt(inputData.size())) {
-        //         std::cerr << "Current time step " << currentTimeStep << " is out of bounds for input data size " << inputData.size() << std::endl;
-        //         return Logic::logicX;
-        //     } else if(inNets[0]->getName().back() - '1' >= inputData[currentTimeStep].size()) {
-        //             std::cerr << "Input net ID " << inNets[0]->getName().back() - '1' << ", " << inNets[0]->getName() << " is out of bounds for input data size " << inputData[currentTimeStep].size() << std::endl;
-        //     return Logic::logicX;
-        // }
         in0 = inputData[currentTimeStep][inNets[0]->getName().back() - '1'];
     } else {
-        // if(inNets[0]->getInElement() == nullptr) {
-        //     std::cerr << "Input net 0 does not have an inElement" << std::endl;
-        //     return Logic::logicX;
-        // } else if(currentTimeStep >= unsignedToInt(elementValues[inNets[0]->getInElement()->getId()].size())) {
-        //         std::cerr << "Current time step " << currentTimeStep << " is out of bounds for element values size " << elementValues[inNets[0]->getInElement()->getId()].size() << std::endl;
-        //         return Logic::logicX;
-        //     } else if(inNets[0]->getInElement()->getId() >= elementValues.size()) {
-        //             std::cerr << "Input net 0 inElement ID " << inNets[0]->getInElement()->getId() << " is out of bounds for element values size " << elementValues.size() << std::endl;
-        //     return Logic::logicX;
-        // }
         in0 = elementValues[inNets[0]->getInElement()->getId()][currentTimeStep];
     }
+
     if(inNets[1]->getName().substr(1, 1) == "0") {
-        // if(currentTimeStep >= unsignedToInt(inputData.size())) {
-        //         std::cerr << "Current time step " << currentTimeStep << " is out of bounds for input data size " << inputData.size() << std::endl;
-        //     return Logic::logicX;
-        // } else if(inNets[1]->getName().back() - '1' >= inputData[currentTimeStep].size()) {
-        //     std::cerr << "Input net ID " << inNets[1]->getName().back() - '1' << ", " << inNets[1]->getName() << " is out of bounds for input data size " << inputData[currentTimeStep].size() << std::endl;
-        //     return Logic::logicX;
-        // }
         in1 = inputData[currentTimeStep][inNets[1]->getName().back() - '1'];
     } else {
-        // if(inNets[1]->getInElement() == nullptr) {
-        //         std::cerr << "Input net 1 does not have an inElement" << std::endl;
-        //         return Logic::logicX;
-        //     } else if(currentTimeStep >= unsignedToInt(elementValues[inNets[1]->getInElement()->getId()].size())) {
-        //             std::cerr << "Current time step " << currentTimeStep << " is out of bounds for element values size " << elementValues[inNets[1]->getInElement()->getId()].size() << std::endl;
-        //             return Logic::logicX;
-        // } else if(inNets[1]->getInElement()->getId() >= elementValues.size()) {
-        //     std::cerr << "Input net 1 inElement ID " << inNets[1]->getInElement()->getId() << " is out of bounds for element values size " << elementValues.size() << std::endl;
-        //     return Logic::logicX;
-        // }
         in1 = elementValues[inNets[1]->getInElement()->getId()][currentTimeStep];
     }
-    
-    // std::cout << "Simulating AND gate: " << ele.getName() << ", in0=" << in0 << ", in1=" << in1 << std::endl;
+
     // Simulate the gate
     if (in0 == Logic::logic0 || in1 == Logic::logic0) return Logic::logic0;
     else if(in0 == Logic::logic1 && in1 == Logic::logic1) return Logic::logic1;
@@ -97,13 +63,13 @@ Logic simulateOR(const Element& ele, int32_t currentTimeStep, const std::vector<
     } else {
         in0 = elementValues[inNets[0]->getInElement()->getId()][currentTimeStep];
     }
+
     if(inNets[1]->getName().substr(1, 1) == "0") {
         in1 = inputData[currentTimeStep][inNets[1]->getName().back() - '1'];
     } else {
         in1 = elementValues[inNets[1]->getInElement()->getId()][currentTimeStep];
     }
     
-    // std::cout << "Simulating OR gate: " << ele.getName() << ", in0=" << in0 << ", in1=" << in1 << std::endl;
     // Simulate the gate
     if (in0 == Logic::logic1 || in1 == Logic::logic1) return Logic::logic1;
     else if(in0 == Logic::logicX || in1 == Logic::logicX) return Logic::logicX;
@@ -119,8 +85,6 @@ Logic simulateNOT(const Element& ele, int32_t currentTimeStep, const std::vector
     } else {
         in0 = elementValues[inNets[0]->getInElement()->getId()][currentTimeStep];
     }
-    
-    // std::cout << "Simulating NOT gate: " << ele.getName() << ", in0=" << in0 << std::endl;
 
     // Simulate the gate
     if(in0 == Logic::logic1) return Logic::logic0;
@@ -138,12 +102,14 @@ Logic simulateDFF(const Element& ele, int32_t currentTimeStep, const std::vector
         in0 = elementValues[inNets[1]->getInElement()->getId()][currentTimeStep];
     }
     
-    // std::cout << "Simulating DFF: " << ele.getName() << ", in0=" << in0 << std::endl;
+    // return in value
     return in0;
 }
 
 
 void simulateElement(const Element& ele, int32_t currentTimeStep, const std::vector<std::vector<Logic>>& inputData, std::vector<std::vector<Logic>>& elementValues) {
+    // This function calls the appropriate function for each type of element
+
     ElementType type = ele.getElementInfo()->getType();
     switch (type) {
         case ElementType::And:
@@ -164,39 +130,43 @@ void simulateElement(const Element& ele, int32_t currentTimeStep, const std::vec
             }
             break;
 
-        default:
+        default: // This should never happen, since the parser should only create elements with valid types. But we print an error message just in case.
             std::cerr << "Unknown element type: " << type << std::endl;
             break;
     }
 }
 
 std::queue<const Element*> getPreviousElements(const Element* element, std::queue<const Element*> currentQueue, std::vector<const Element*> *elementList) {
+    // This function returns a queue of all elements that are directly
+    // connected to the input nets of the given element and are
+    // not already in the current queue or in the element list
+
     std::queue<const Element*> previousElements;
     std::queue<const Element*> tempQueue = currentQueue;
     for (const Net* inNet : element->getInNets()) {
-        bool found = false;
+        bool found = false; // This is used to make sure the element is not already in the queue or in the element list
         if (inNet->getInElement() != nullptr) {
-            
+
+            // Check if the element is already in the currentQueue
             while(!tempQueue.empty()) {
                 if(inNet->getInElement() == tempQueue.front()) {
                     found = true;
-                    // break;
                 }
                 tempQueue.pop();
             }
             tempQueue = currentQueue;
 
+            // Check if the element is already in the elementList
             for (int i = 0; i < unsignedToInt(elementList->size()); i++) {
                 if (elementList->at(i) != nullptr && inNet->getInElement() == elementList->at(i)) {
                     found = true;
-                    // break;
                 }
             }
 
+            // Add the element to the previousElements queue
             if (!found) {
                 if (inNet->getInElement() != nullptr) {
                     previousElements.push(inNet->getInElement());
-                    // std::cout << "pushed " << previousElements.back()->getName() << std::endl;
                 }
             }
         }
@@ -205,26 +175,22 @@ std::queue<const Element*> getPreviousElements(const Element* element, std::queu
 }
 
 void reIndexElements(const Circuit* circuit, std::vector<const Element*> *elementList, std::vector<const Net*> *outNetList) {
-    std::vector<const Net*> outputNets = std::vector<const Net*>(5, nullptr);
-    // const Net* outputNet = nullptr;
+    // This function is used to reindex the elements, since the normal indexing
+    // sometimes breaks the simulation because of the order of the elements.
 
+    // Get the output nets which are the output signals
+    std::vector<const Net*> outputNets = std::vector<const Net*>(5, nullptr);
     int i = 0;
-    // std::cout << "Reindexing elements..." << std::endl;
-    // for (auto riter = circuit->getAllNets().rbegin(); riter != circuit->getAllNets().rend(); ++riter) { 
     for (const Net* iter : circuit->getAllNets()) {
-        // std::cout << "Checking net " << (*riter)->getName() << " with ID " << (*riter)->getId() << std::endl;
         if(iter->getOutElements()[0] == nullptr) {
-            // std::cout << "Found output net: " << riter[0]->getName() << std::endl;
             outputNets[i] = iter;
             outNetList->at(i) = iter;
             i++;
         }
-        // std::cout << "done" << std::endl;
     }
-    // std::cout << "Output net found: " << std::endl;
-    // std::cout << outputNet << std::endl;
-
-
+    
+    // Add the last elements before the output nets to the element list, making them
+    // the last elements to be simulated, since they are the output signals
     std::queue<const Element*> elementQueue;
     for (const Net* outputNet : outputNets) {
         if (outputNet != nullptr) {
@@ -234,9 +200,10 @@ void reIndexElements(const Circuit* circuit, std::vector<const Element*> *elemen
         }
     }
 
+    // Using width first search to add the elements to the element list, starting from
+    // the output nets and going backwards through the circuit.
+    // This way we make sure that the elements are added in the correct order for the simulation.
     for (int j = 0; j < unsignedToInt(circuit->getAllElements().size()); j++) {
-        if (elementQueue.empty()) break; // Prevent crash if queue becomes empty
-        // std::cout << "Processing element with ID " << elementQueue.front()->getId() << " and name " << elementQueue.front()->getName() << std::endl;
         std::queue<const Element*> tempElementQueue;
         tempElementQueue = getPreviousElements(elementQueue.front(), elementQueue, elementList);
         elementList->at(unsignedToInt(circuit->getAllElements().size()) - 1 - j) = elementQueue.front();
@@ -249,11 +216,17 @@ void reIndexElements(const Circuit* circuit, std::vector<const Element*> *elemen
 }
 
 bool checkInputs(std::vector<std::vector<Logic>>& elementValues, const Element* element, int32_t currentTimeStep) {
+    // This function checks if all input values have already been simulated,
+    // which is necessary to simulate the current element.
+    // It returns true if all input values are available and false otherwise.
+
     for (const Net* inNet : element->getInNets()) {
+        // Skipping all primary inputs and clocks
         if(inNet->getName().substr(1, 1) == "0" || inNet->getName() == "CLOCK") {
             continue;
-        } else {
-            // std::cout << "Checking input net " << inNet->getName() << " at time step " << currentTimeStep << std::endl;
+        }
+        // If any input value is not available yet, return false
+        else {
             if (elementValues[inNet->getInElement()->getId()][currentTimeStep] == Logic::logicX) {
                 return false;
             }
@@ -263,61 +236,60 @@ bool checkInputs(std::vector<std::vector<Logic>>& elementValues, const Element* 
 }
 
 void AnalysisEDA::run() {
-    //std::cout << __PRETTY_FUNCTION__ << " is not implemented!" << std::endl;
 
-    // Todo: Implement the simulator here
-    std::unordered_map<const Element*, Logic> elementValuesOld;
-    
+    // Double "array" of logic values for all elements at each time step, initialized to logicX
     std::vector<std::vector<Logic>> elementValues(unsignedToInt(circuit->getAllElements().back()->getId()) + 1, std::vector<Logic>(unsignedToInt(inputData.size()), Logic::logicX));
-
-    // std::vector<const Element*> elementList = circuit->getAllElements();
+    
+    // Element list with the same elements but in the order they should be simulated, which is determined by the reIndexElements function (initially all elements are nullptr)
     std::vector<const Element*> elementList = std::vector<const Element*>(unsignedToInt(circuit->getAllElements().size()), nullptr);
 
-    // std::vector<std::vector<const Element*>> elementList(unsignedToInt(circuit->getAllElements().size()));
-    
+    // List of the Output nets, which are the output signals, initialized to nullptr
     std::vector<const Net*> outNetList = std::vector<const Net*>(5, nullptr);
 
+    // Reindexing the elements and getting the output nets
     reIndexElements(circuit, &elementList, &outNetList);
 
-    // for (const Element* element : elementList) {
-    //     std::cout << "Element ID: " << element->getId() << ", name: " << element->getName() << std::endl;
-    // }
-
-
-
+    // Simulating the circuit for each time step
     for(int currentTimeStep = 0; currentTimeStep < unsignedToInt(inputData.size()); currentTimeStep++) {
         // printValueArray(elementValues);
-        int i = 0;
+
+        // Queue for the elements to be simulated, initialized with all elements
+        // in the order determined by the reIndexElements function,
+        // which should be the correct order for the simulation
         std::queue<const Element*> elementQueue;
+
+        // Vector to keep track, which elements have already been simulated in the current time step
         std::vector<bool> elementSimulated(elementList.size(), false);
 
-        for (int j = 0; j < 5; j++) {
+        // Looping twice through the element list, since for some circuits it is difficult to determine the correct order of the elements for the simulation (this is only needed to be twice for RCA)
+        for (int j = 0; j < 2; j++) {
             for (const Element* element : elementList) {
                 elementQueue.push(element);
-                // std::cout << "Simulating element " << i << ": " << element->getName() << " at time step " << currentTimeStep << std::endl;
+
+                // check if element inputs are ready
                 if (checkInputs(elementValues, element, currentTimeStep)) {
                     simulateElement(*element, currentTimeStep, inputData, elementValues);
                     elementSimulated[unsignedToInt(element->getId())] = true;
-                } else {
-                    // std::cout << "Skipped element " << element->getName() << " at time step " << currentTimeStep << std::endl;
                 }
-                i++;
             }
         }
+
+        // Simulate remaining elements, which were not simulated in the first two loops,
+        // since their inputs were not ready yet
         for (const Element* element : elementList) {
             simulateElement(*element, currentTimeStep, inputData, elementValues);
             elementSimulated[unsignedToInt(element->getId())] = true; 
         }
+
+        // Print the output values for the current time step
         for (const Net* outNet : outNetList) {
-            // std::cout << "Output net " << outNet->getName() << std::endl;
             if (outNet != nullptr) {
-                // std::cout << "Output net " << outNet << " at time step " << currentTimeStep << ": ";
-                std::cout << /*outNet->getName() << ", " <<*/ elementValues[outNet->getInElement()->getId()][currentTimeStep] << ";";
+                std::cout << elementValues[outNet->getInElement()->getId()][currentTimeStep] << ";";
             }
         }
         std::cout << std::endl;
     }
-    std::cout << std::endl << std::endl;
+    std::cout << std::endl;
     // printValueArray(elementValues);
 
 }
